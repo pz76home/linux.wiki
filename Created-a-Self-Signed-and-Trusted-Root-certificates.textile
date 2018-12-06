@@ -41,7 +41,7 @@ subjectAltName=DNS:www.localsite.com.au
 </code></pre>
 
 Generate CSR
-<pre><code>openssl req -new -sha256 -key localsite.com.au.key -subj "/C=AU/ST=NSW/CN=www.localsite.com.au" -reqexts SAN -config <(cat /etc/ssl/openssl_localsite.cnf <(printf "\n[SAN]\nsubjectAltName=DNS:www.localsite.com.au.com")) -out localsite.com.au.csr</code></pre>
+<pre><code>openssl req -new -sha256 -key localsite.com.au.key -subj "/C=AU/ST=NSW/CN=www.localsite.com.au" -reqexts SAN -config <(cat /etc/ssl/openssl_localsite.cnf <(printf "\n[SAN]\nsubjectAltName=DNS:www.localsite.com.au")) -out localsite.com.au.csr</code></pre>
 
 Check CSR certificate
 <pre><code>openssl req -in localsite.com.au.csr -noout -text</code></pre>
