@@ -24,6 +24,7 @@ Common Name (eg, your name or your server's hostname) []:www.localsite.com.au
 Email Address []:webmaster@localsite.com.au
 </code></pre>
 
+Generate the localsite.com.au private key
 <pre><code>openssl genrsa -out localsite.com.au.key 2048</code></pre>
 
 Create /etc/ssl/openssl_localsite.cnf configuration file for SAN extentions
