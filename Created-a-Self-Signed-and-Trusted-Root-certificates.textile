@@ -1,0 +1,67 @@
+Create a working directory and then "cd" to that directory.
+
+Generate RootCA private key
+<pre><code>
+openssl genrsa -out rootCA_localsite.key 4096
+</code></pre>
+
+Generate RootCA certificate
+<pre><code>openssl req -x509 -new -nodes -key rootCA_localsite.key -sha256 -days 2048  -out rootCA_localsite.crt
+
+You are about to be asked to enter information that will be incorporated
+into your certificate request.
+What you are about to enter is what is called a Distinguished Name or a DN.
+There are quite a few fields but you can leave some blank
+For some fields there will be a default value,
+If you enter '.', the field will be left blank.
+-----
+Country Name (2 letter code) [XX]:AU
+State or Province Name (full name) []:NSW
+Locality Name (eg, city) [Default City]:
+Organization Name (eg, company) [Default Company Ltd]:Business name
+Organizational Unit Name (eg, section) []:
+Common Name (eg, your name or your server's hostname) []:www.localsite.com.au
+Email Address []:webmaster@localsite.com.au
+</code></pre>
+
+<pre><code>openssl genrsa -out localsite.com.au.key 2048</code></pre>
+
+Create /etc/ssl/openssl_localsite.cnf configuration file for SAN extentions
+
+<pre><code>/etc/ssl/openssl_localsite.cnf</code></pre>
+<pre><code>
+[req]
+req_extensions = v3_req
+distinguished_name = req_distinguished_name
+[req_distinguished_name]
+
+[ v3_req ]
+# Extensions to add to a certificate request
+subjectAltName=DNS:www.localsite.com.au
+</code></pre>
+
+Generate CSR
+<pre><code>openssl req -new -sha256 -key localsite.com.au.key -subj "/C=AU/ST=NSW/CN=www.localsite.com.au" -reqexts SAN -config <(cat /etc/ssl/openssl_localsite.cnf <(printf "\n[SAN]\nsubjectAltName=DNS:www.localsite.com.au.com")) -out localsite.com.au.csr</code></pre>
+
+Check CSR certificate
+<pre><code>openssl req -in localsite.com.au.csr -noout -text</code></pre>
+
+Generate Certificate
+<pre><code>openssl x509 -req -in localsite.com.au.csr -extensions v3_req -extfile /etc/ssl/openssl_localsite.cnf -CA rootCA_localsite.crt -CAkey rootCA_localsite.key -CAcreateserial -out localsite.com.au.crt -days 2048 -sha256</code></pre>
+
+Check Certificate 
+<pre><code>openssl x509 -in localsite.com.au.crt -noout -text</code></pre>
+
+OpenSSL configuration, copy the files to the directories below
+<pre><code>
+cp -p rootCA_localsite.crt /etc/pki/tls/certs/
+cp -p localsite.com.au.key /etc/ssl/private/
+cp -p localsite.com.au.crt /etc/ssl/certs/
+</code></pre>
+
+http.conf SSL configuration
+<pre><code>
+SSLCertificateFile /etc/ssl/certs/localsite.com.au.crt
+SSLCertificateKeyFile /etc/ssl/private/localsite.com.au.key
+SSLCertificateChainFile /etc/pki/tls/certs/rootCA_localsite.crt 
+</code></pre>
