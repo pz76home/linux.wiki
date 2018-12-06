@@ -59,7 +59,7 @@ cp -p localsite.com.au.key /etc/ssl/private/
 cp -p localsite.com.au.crt /etc/ssl/certs/
 </code></pre>
 
-http.conf SSL configuration
+Apache http.conf SSL configuration
 <pre><code>
 SSLCertificateFile /etc/ssl/certs/localsite.com.au.crt
 SSLCertificateKeyFile /etc/ssl/private/localsite.com.au.key
