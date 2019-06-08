@@ -1,0 +1,57 @@
+Steps to be performed on gluster peer servers
+
+Install gluster binaries.
+<pre><code>yum install centos-release-gluster</code></pre>
+<pre><code>yum install glusterfs-server</code></pre>
+
+Have glusterd and autostart and start
+<pre><code>systemctl enable glusterd</code></pre>
+<pre><code>systemctl start glusterd</code></pre>
+
+Make sure peer servers are resolvable via DNS or /etc/hosts
+In this example we user server1 and server2
+
+Create the gluster pool
+
+From server1
+<pre><code>gluster peer probe server2</code></pre>
+
+From server2
+<pre><code>gluster peer probe server1</code></pre>
+
+Verify gluster pool
+<pre><code>gluster pool list</code></pre>
+
+Create gluster brick directory for shared filesystem /gluster/fs1
+<pre><code>mkdir /gluster/fs1</code></pre>
+
+Create logical volume for shared /gluster/fs1 filesystem in volume group "appvg"
+<pre><code>lvcreate -n glusterfs1 -L 20G appvg</code></pre>
+
+Create xfs filesystem, note ftype=1 for docker overlay driver 
+<pre><code>mkfs.xfs /dev/appvg/glusterfs1 -n ftype=1</code></pre>
+
+Create fstab entry for fs1 filesystem.
+<pre><code>/dev/mapper/appvg-glusterfs1    /gluster/fs1    xfs      defaults  0 0</code></pre>
+
+Mount new fs1 filesystem, via <pre><code>mount /gluster/fs1</code></pre>
+
+Create gluster brick directory on new filesystem /gluster/fs1 for new shared gluster volume.
+<pre><code>mkdir /gluster/fs1/brick</code></pre>
+
+Create gluster shared and replicated volume "vol1" on both gluster peers, from one of the gluster peer systems only.
+<pre><code>gluster volume create vol1 replica 2 server1:/gluster/fs1/brick server2:/gluster/fs1/brick</code></pre>
+
+Verify new volume vol1
+<pre><code>gluster volume list</code></pre>
+
+Start new gluster volume vol1
+<pre><code>gluster volume start vol1</code></pre>
+
+Check status of new gluster volume
+<pre><code>gluster volume status vol1</code></pre>
+
+Have a volume mount on the gluster volume, in this example we are using the default docker volumes directory.
+<pre><code>localhost:/vol1 /var/lib/docker/volumes glusterfs defaults,_netdev,backupvolfile-server=localhost 0 0</code></pre>
+
+Then mount the filesystem validate that it is working correctly.
