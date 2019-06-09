@@ -54,6 +54,6 @@ Issues
 
 You have to follow the naming convention for the systemd mount files. E.g. /var/lib/docker/volumes must be called same but separated by dashes "/etc/systemd/system/var-lib-docker-volumes.mount" to work.
 
-The gluster bricks are not automatically starting on reboot. This was solved by using "gluster volume start <volname> force"
+The gluster bricks are not automatically starting on reboot. This was solved by using "gluster volume start <volname> force". Check via "gluster volume status" to validate that the bricks are online.
 
 The servers seem to take a while longer to start.
