@@ -1,0 +1,21 @@
+This first systemd mount is for the vdo volume mount 
+
+<pre><code>vi /etc/systemd/system/data-fs.mount</code></pre>
+
+<pre><code>[Unit]
+Description = Mount VDO file system on /data/fs
+Requires = vdo.service systemd-remount-fs.service
+After = vdo.service multi-user.target
+Conflicts = umount.target
+
+[Mount]
+What = /dev/mapper/vdo_data
+Where = /data/fs
+Type = xfs
+Options = discard
+
+[Install]
+WantedBy = multi-user.target
+</code></pre>
+
+You have to follow the naming convention for the systemd mount files. E.g. /data/fs must be called the name of the mount point, but separated by dashes "/etc/systemd/system/data-fs.mount" to work.
